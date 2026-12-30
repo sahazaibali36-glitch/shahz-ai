@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ur" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d24"><title>SHAHZ A.I.</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Sora:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0d24;--card:#151a3d;--line:#2b3270;--blue:#3d8bff;--violet:#9b6bff;--text:#eef0ff;--dim:#9aa3d6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.8 'Noto Naskh Arabic',system-ui,sans-serif;display:flex;flex-direction:column;max-width:600px;margin:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:14px;padding:12px 16px;direction:ltr}
+h1{font:600 20px Sora,sans-serif;letter-spacing:1px}
+#status{font-size:13px;color:var(--dim);direction:rtl}
+#orb{width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--blue),var(--violet),#63e0ff,var(--blue));box-shadow:0 0 24px #6d6bff99;animation:spin 8s linear infinite}
+.listening #orb{animation:spin 1.5s linear infinite,pulse 1s ease-in-out infinite}
+.speaking #orb{animation:spin 3s linear infinite,pulse .45s ease-in-out infinite}
+@keyframes spin{to{rotate:360deg}}@keyframes pulse{50%{scale:1.15}}
+@media(prefers-reduced-motion:reduce){#orb{animation:none!important}}
+nav{display:flex;border-bottom:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--dim);padding:8px 2px}
+nav button.on{color:var(--text);border-color:var(--violet)}
+main{flex:1;overflow-y:auto;padding:14px}
+section{display:none}section.on{display:block}
+button,input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+button{cursor:pointer}:focus-visible{outline:2px solid #63e0ff}
+.go{background:linear-gradient(120deg,var(--blue),var(--violet));border:0}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 14px;border-radius:16px;margin-bottom:10px;background:var(--card);max-width:90%}
+.me{background:#2a3a8f;margin-inline-start:auto}
+.msg button{display:block;margin-top:6px}
+section>label,section>input,section>select,section>textarea,.full{display:block;width:100%;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.row span{flex:1;overflow-wrap:anywhere}
+footer{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+#input{flex:1;min-width:0}#mic{font-size:20px}.listening #mic{background:#c0392b}
+p{color:var(--dim);margin-bottom:10px}a{color:#8fb8ff}
+</style></head><body>
+<header><div id="orb"></div><div><h1>SHAHZ A.I.</h1><div id="status">تیار ہوں</div></div></header>
+<nav><button data-t="chat" class="on">بات چیت</button><button data-t="biz">کاروبار</button><button data-t="web">انٹرنیٹ</button><button data-t="mem">یادداشت</button><button data-t="set">سیٹنگز</button></nav>
+<main>
+<section id="chat" class="on"></section>
+<section id="biz">
+<p>M.AZR.PK: اپنی مصنوعات اور قیمتیں ایک بار لکھ کر محفوظ کریں۔</p>
+<textarea id="products" rows="5" placeholder="نام، قیمت، خصوصیات، ڈیلیوری"></textarea>
+<input id="item" placeholder="کس پروڈکٹ یا گاہک کے سوال پر کام کرنا ہے؟">
+<select id="job"><option>پروڈکٹ کی تفصیل</option><option>اشتہار</option><option>مارکیٹنگ پلان</option><option>سوشل میڈیا پوسٹس</option><option>گاہک کو جواب</option><option>سیلز میں مدد</option><option>واٹس ایپ پیغام</option></select>
+<button class="go full" id="bizGo">تیار کریں</button>
+</section>
+<section id="web">
+<input id="q" placeholder="تلاش یا ویب سائٹ کا پتہ">
+<button class="go full" id="google">گوگل پر تلاش کریں</button>
+<button class="full" id="openSite">ویب سائٹ کھولیں</button>
+<input id="phone" inputmode="tel" placeholder="واٹس ایپ نمبر، مثلاً 923001234567">
+<textarea id="wa" rows="3" placeholder="پیغام"></textarea>
+<button class="full" id="waGo">واٹس ایپ میں کھولیں</button>
+<p>بھیجنے کا بٹن آپ خود دبائیں گے۔ یہ ایپ دوسری ویب سائٹس کے فارم خود نہیں بھر سکتی۔</p>
+</section>
+<section id="mem">
+<div class="row"><input id="newMem" placeholder="یاد رکھنے والی بات" style="flex:1"><button id="addMem">محفوظ</button></div><div id="memList"></div>
+<p>کام</p><div class="row"><input id="newTask" placeholder="نیا کام" style="flex:1"><button id="addTask">شامل</button></div><div id="taskList"></div>
+</section>
+<section id="set">
+<label for="lang">زبان</label><select id="lang"><option value="ur">اردو</option><option value="ar">العربية</option><option value="en">English</option></select>
+<label>Gemini API key <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">مفت key بنائیں</a></label>
+<input id="key" type="password" autocomplete="off">
+<button class="go full" id="connect">Key محفوظ کریں اور جوڑیں</button>
+<label>ماڈل</label><select id="model"></select>
+<label>آواز</label><select id="voiceMode"><option value="gemini">Gemini مردانہ آواز</option><option value="device">فون کی آواز</option><option value="off">آواز بند</option></select>
+<label>فون کی آواز چنیں</label><select id="voices"></select>
+<label><input type="checkbox" id="search"> گوگل سرچ (مفت پلان میں شاید دستیاب نہ ہو)</label>
+<button class="full" id="clear">چیٹ مٹائیں</button>
+<p>Key صرف اسی فون میں محفوظ ہوتی ہے۔ کسی کو نہ دیں۔ مفت پلان میں آپ کی باتیں Google اپنی مصنوعات بہتر کرنے کے لیے استعمال کر سکتا ہے، اس لیے پاس ورڈ یا بینک کی معلومات نہ لکھیں۔</p>
+</section>
+</main>
+<footer><button id="mic" aria-label="آواز میں بات">🎤</button><input id="input" dir="auto" placeholder="یہاں لکھیں"><button class="go" id="send">بھیجیں</button></footer>
+<script>
+const $=id=>document.getElementById(id);
+const API='https://generativelanguage.googleapis.com/v1beta/';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('shahz_'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('shahz_'+k,JSON.stringify(v))}catch{}};
+let history=load('history',[]),mem=load('mem',[]),tasks=load('tasks',[]),voiceOn=false,busy=false,rec,audio,ctx;
+const D={"تیار ہوں": ["جاهز", "Ready"], "بات چیت": ["المحادثة", "Chat"], "کاروبار": ["الأعمال", "Business"], "انٹرنیٹ": ["الإنترنت", "Internet"], "یادداشت": ["الذاكرة", "Memory"], "سیٹنگز": ["الإعدادات", "Settings"], "زبان": ["اللغة", "Language"], "M.AZR.PK: اپنی مصنوعات اور قیمتیں ایک بار لکھ کر محفوظ کریں۔": ["M.AZR.PK: اكتب منتجاتك وأسعارها مرة واحدة.", "M.AZR.PK: Enter your products and prices once."], "نام، قیمت، خصوصیات، ڈیلیوری": ["الاسم، السعر، المزايا، التوصيل", "Name, price, features, delivery"], "کس پروڈکٹ یا گاہک کے سوال پر کام کرنا ہے؟": ["أي منتج أو سؤال عميل؟", "Which product or customer question?"], "پروڈکٹ کی تفصیل": ["وصف المنتج", "Product description"], "اشتہار": ["إعلان", "Advertisement"], "مارکیٹنگ پلان": ["خطة تسويق", "Marketing plan"], "سوشل میڈیا پوسٹس": ["منشورات التواصل", "Social media posts"], "گاہک کو جواب": ["رد على العميل", "Customer reply"], "سیلز میں مدد": ["مساعدة في المبيعات", "Sales help"], "واٹس ایپ پیغام": ["رسالة واتساب", "WhatsApp message"], "تیار کریں": ["أنشئ", "Create"], "تلاش یا ویب سائٹ کا پتہ": ["بحث أو عنوان موقع", "Search or website address"], "گوگل پر تلاش کریں": ["ابحث في جوجل", "Search Google"], "ویب سائٹ کھولیں": ["افتح الموقع", "Open website"], "واٹس ایپ نمبر، مثلاً 923001234567": ["رقم واتساب، مثل 923001234567", "WhatsApp number, e.g. 923001234567"], "پیغام": ["الرسالة", "Message"], "واٹس ایپ میں کھولیں": ["افتح في واتساب", "Open in WhatsApp"], "بھیجنے کا بٹن آپ خود دبائیں گے۔ یہ ایپ دوسری ویب سائٹس کے فارم خود نہیں بھر سکتی۔": ["أنت من يضغط زر الإرسال. لا يملأ التطبيق نماذج المواقع الأخرى.", "You press send yourself. This app can’t fill forms on other sites."], "یاد رکھنے والی بات": ["معلومة للحفظ", "Something to remember"], "محفوظ": ["حفظ", "Save"], "کام": ["المهام", "Tasks"], "نیا کام": ["مهمة جديدة", "New task"], "شامل": ["إضافة", "Add"], "حذف": ["حذف", "Delete"], "حذف کر دیں؟": ["هل تريد الحذف؟", "Delete this?"], "مفت key بنائیں": ["أنشئ مفتاحًا مجانيًا", "Get a free key"], "Key محفوظ کریں اور جوڑیں": ["احفظ المفتاح واتصل", "Save key and connect"], "ماڈل": ["النموذج", "Model"], "آواز": ["الصوت", "Voice"], "Gemini مردانہ آواز": ["صوت Gemini الرجالي", "Gemini male voice"], "فون کی آواز": ["صوت الهاتف", "Phone voice"], "آواز بند": ["إيقاف الصوت", "Voice off"], "فون کی آواز چنیں": ["اختر صوت الهاتف", "Choose phone voice"], "گوگل سرچ (مفت پلان میں شاید دستیاب نہ ہو)": ["بحث جوجل (قد لا يتوفر في الخطة المجانية)", "Google Search (may not be on the free plan)"], "چیٹ مٹائیں": ["امسح المحادثة", "Clear chat"], "Key صرف اسی فون میں محفوظ ہوتی ہے۔ کسی کو نہ دیں۔ مفت پلان میں آپ کی باتیں Google اپنی مصنوعات بہتر کرنے کے لیے استعمال کر سکتا ہے، اس لیے پاس ورڈ یا بینک کی معلومات نہ لکھیں۔": ["يُحفظ المفتاح في هذا الهاتف فقط، فلا تشاركه. قد تستخدم Google محادثاتك في الخطة المجانية لتحسين منتجاتها، فلا تكتب كلمات مرور أو بيانات بنكية.", "The key stays on this phone only; don’t share it. On the free plan Google may use your chats to improve its products, so don’t enter passwords or bank details."], "آواز میں بات": ["محادثة صوتية", "Voice chat"], "یہاں لکھیں": ["اكتب هنا", "Type here"], "بھیجیں": ["إرسال", "Send"], "جوڑ رہا ہوں…": ["جارٍ الاتصال…", "Connecting…"], "جڑ گیا": ["تم الاتصال", "Connected"], "Key کام نہیں کر رہی": ["المفتاح لا يعمل", "Key isn’t working"], "پہلے API key لگائیں": ["أضف مفتاح API أولًا", "Add your API key first"], "سوچ رہا ہوں…": ["أفكر…", "Thinking…"], "سن رہا ہوں…": ["أستمع…", "Listening…"], "آواز بند۔ 🎤 دبائیں": ["توقف الصوت. اضغط 🎤", "Voice off. Tap 🎤"], "رک گیا": ["توقف", "Stopped"], "Google Chrome میں کھولیں": ["افتح في Google Chrome", "Open in Google Chrome"], "ساری چیٹ مٹا دیں؟": ["مسح كل المحادثة؟", "Clear the whole chat?"], "یاد رکھیں:": ["تذكّر: ", "Remember: "], "کام شامل کریں:": ["أضف مهمة: ", "Add task: "], "کھولیں:": ["افتح: ", "Open: "], "تلاش کریں:": ["ابحث: ", "Search: "], "مسئلہ:": ["مشكلة: ", "Problem: "], "مفت حد پوری ہو گئی۔ تھوڑی دیر بعد کوشش کریں یا دوسرا ماڈل چنیں۔": ["انتهى الحد المجاني. حاول لاحقًا أو اختر نموذجًا آخر.", "Free limit reached. Try later or pick another model."], "السلام علیکم! میں SHAHZ A.I. ہوں۔ شروع کرنے کے لیے سیٹنگز میں اپنی مفت API key لگائیں۔": ["السلام عليكم! أنا SHAHZ A.I. للبدء أضف مفتاح API المجاني في الإعدادات.", "Assalamu alaikum! I’m SHAHZ A.I. Add your free API key in Settings to start."]};
+const T=u=>{const l=$('lang').value,x=D[u.trim()];return l==='ur'||!x?u:x[l==='ar'?0:1]+(u.endsWith(' ')?' ':'')};
+const nodes=[];
+for(const root of document.querySelectorAll('nav,#biz,#web,#mem,#set,footer,#status')){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(D[n.data.trim()])nodes.push([n,'data',n.data.trim()])}}
+for(const el of document.querySelectorAll('[placeholder],[aria-label]'))for(const a of ['placeholder','ariaLabel'])if(el[a]&&D[el[a]])nodes.push([el,a,el[a]]);
+function applyLang(){const l=$('lang').value;document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';for(const [n,p,u] of nodes)n[p]=T(u);$('status').textContent=T('تیار ہوں');lists()}
+const status=t=>$('status').textContent=T(t);
+const state=c=>document.body.className=c;
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function bubble(text,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.dir='auto';d.textContent=text;$('chat').append(d);d.scrollIntoView();return d}
+function lists(){for(const [id,arr,k] of [['memList',mem,'mem'],['taskList',tasks,'tasks']]){$(id).replaceChildren(...arr.map((x,i)=>{const r=document.createElement('div');r.className='row';const s=document.createElement('span');s.textContent=x;const b=document.createElement('button');b.textContent=T('حذف');b.onclick=()=>{if(confirm(T('حذف کر دیں؟'))){arr.splice(i,1);save(k,arr);lists()}};r.append(s,b);return r}))}}
+function add(input,arr,k){const v=$(input).value.trim();if(v){arr.push(v);save(k,arr);$(input).value='';lists()}}
+$('addMem').onclick=()=>add('newMem',mem,'mem');$('addTask').onclick=()=>add('newTask',tasks,'tasks');
+
+const openUrl=u=>window.open(u,'_blank','noopener');
+const site=u=>openUrl(/^https?:\/\//i.test(u)?u:'https://'+u);
+const whatsapp=(n,m)=>openUrl('https://wa.me/'+n.replace(/\D/g,'')+'?text='+encodeURIComponent(m));
+$('google').onclick=()=>openUrl('https://www.google.com/search?q='+encodeURIComponent($('q').value));
+$('openSite').onclick=()=>$('q').value&&site($('q').value.trim());
+$('waGo').onclick=()=>whatsapp($('phone').value,$('wa').value);
+
+function system(){const l={ur:'آسان اردو (اردو رسم الخط)',ar:'simple Arabic',en:'simple English'}[$('lang').value];
+return `You are SHAHZ A.I., a male personal assistant (use masculine Urdu verb forms). Reply in ${l} unless the user asks otherwise. Be clear and brief.
+You also serve the owner's business M.AZR.PK. Product info (never invent prices or features): ${$('products').value||'not given'}
+Saved memory: ${mem.join('; ')||'none'}
+Open tasks: ${tasks.join('; ')||'none'}
+Now: ${new Date().toString()}
+You cannot control phone apps, send messages, buy things or fill forms. Never claim you did. For actions, add tags on their own lines; the user confirms by tapping:
+[[REMEMBER:fact]] [[TASK:task]] [[OPEN:https://url]] [[SEARCH:query]] [[WHATSAPP:number|message]] (number may be empty)`}
+
+async function api(path,body){const r=await fetch(API+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':$('key').value.trim(),'Content-Type':'application/json'},body:body&&JSON.stringify(body)});const j=await r.json();if(!r.ok){const e=new Error(j.error?.message||r.status);e.code=r.status;throw e}return j}
+let models=load('models',[]);
+function fillModels(){const chat=models.filter(m=>/gemini.*flash/.test(m)&&!/tts|image|live|audio|embed/.test(m)).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));$('model').replaceChildren(...chat.map(m=>new Option(m,m)));const s=load('model','');if(chat.includes(s))$('model').value=s}
+$('connect').onclick=async()=>{status('جوڑ رہا ہوں…');try{const j=await api('models?pageSize=1000');models=j.models.map(m=>m.name.replace('models/',''));save('models',models);save('key',$('key').value.trim());fillModels();status('جڑ گیا');tab('chat')}catch(e){status('Key کام نہیں کر رہی');alert(e.message)}};
+
+function actions(text,box){const clean=text.replace(/\[\[(\w+):([\s\S]*?)\]\]/g,(_,type,v)=>{v=v.trim();const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();b.disabled=true};box.append(b)};
+if(type==='REMEMBER')btn(T('یاد رکھیں: ')+v,()=>{mem.push(v);save('mem',mem);lists()});
+if(type==='TASK')btn(T('کام شامل کریں: ')+v,()=>{tasks.push(v);save('tasks',tasks);lists()});
+if(type==='OPEN')btn(T('کھولیں: ')+v,()=>site(v));
+if(type==='SEARCH')btn(T('تلاش کریں: ')+v,()=>openUrl('https://www.google.com/search?q='+encodeURIComponent(v)));
+if(type==='WHATSAPP'){const [n,...m]=v.split('|');btn(T('واٹس ایپ میں کھولیں'),()=>whatsapp(n,m.join('|')))}
+return ''}).trim();box.prepend(clean);return clean}
+
+async function send(text){text=(text||$('input').value).trim();if(!text||busy)return;
+if(!$('key').value){tab('set');status('پہلے API key لگائیں');return}
+busy=true;stopAudio();$('input').value='';tab('chat');bubble(text,true);status('سوچ رہا ہوں…');
+const body={systemInstruction:{parts:[{text:system()}]},contents:[...history.slice(-20),{role:'user',parts:[{text}]}]};
+try{const call=()=>api(`models/${$('model').value}:generateContent`,body);let j,note='';
+if($('search').checked)body.tools=[{google_search:{}}];
+try{j=await call()}catch(e){if(!body.tools)throw e;delete body.tools;j=await call();note='\n(لائیو سرچ دستیاب نہیں تھی)'}
+const c=j.candidates?.[0],reply=c?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');if(!reply)throw new Error('خالی جواب، دوبارہ پوچھیں');
+const box=bubble('');const clean=actions(reply+note,box);
+for(const g of c.groundingMetadata?.groundingChunks?.slice(0,3)||[]){const a=document.createElement('a');a.href=g.web.uri;a.target='_blank';a.rel='noopener';a.textContent=g.web.title;a.style.display='block';box.append(a)}
+history.push({role:'user',parts:[{text}]},{role:'model',parts:[{text:clean||reply}]});history=history.slice(-40);save('history',history);box.scrollIntoView();status('تیار ہوں');await speak(clean)}
+catch(e){bubble(e.code===429?T('مفت حد پوری ہو گئی۔ تھوڑی دیر بعد کوشش کریں یا دوسرا ماڈل چنیں۔'):T('مسئلہ: ')+e.message);status('تیار ہوں')}
+busy=false;if(voiceOn)listen()}
+
+function stopAudio(){speechSynthesis?.cancel();try{audio?.stop()}catch{}}
+async function speak(t){if($('voiceMode').value==='off'||!t)return;state('speaking');
+const tts=models.find(m=>/flash.*tts/.test(m));
+if($('voiceMode').value==='gemini'&&tts){try{const j=await api(`models/${tts}:generateContent`,{contents:[{parts:[{text:t}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Charon'}}}}});
+const raw=atob(j.candidates[0].content.parts[0].inlineData.data),pcm=new Int16Array(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer);
+ctx=ctx||new AudioContext();await ctx.resume();const buf=ctx.createBuffer(1,pcm.length,24000);buf.getChannelData(0).set(Float32Array.from(pcm,v=>v/32768));
+audio=ctx.createBufferSource();audio.buffer=buf;audio.connect(ctx.destination);await new Promise(r=>{audio.onended=r;audio.start()});state('');return}catch{}}
+await new Promise(r=>{const u=new SpeechSynthesisUtterance(t);u.lang={ur:'ur-PK',ar:'ar-SA',en:'en-US'}[$('lang').value];const v=speechSynthesis.getVoices().find(v=>v.name===$('voices').value);if(v&&v.lang.slice(0,2)===u.lang.slice(0,2))u.voice=v;u.pitch=.8;u.onend=u.onerror=r;speechSynthesis.speak(u)});state('')}
+
+function listen(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voiceOn=false;alert(T('Google Chrome میں کھولیں'));return}
+rec=new R();rec.lang={ur:'ur-PK',ar:'ar-SA',en:'en-US'}[$('lang').value];let heard='';
+rec.onstart=()=>{state('listening');status('سن رہا ہوں…')};
+rec.onresult=e=>heard=e.results[0][0].transcript;
+rec.onend=()=>{state('');if(heard)send(heard);else{voiceOn=false;status('آواز بند۔ 🎤 دبائیں')}};
+rec.start()}
+$('mic').onclick=()=>{if(voiceOn){voiceOn=false;rec?.abort();stopAudio();state('');status('رک گیا')}else{voiceOn=true;stopAudio();ctx=ctx||new AudioContext();ctx.resume();if(!busy)listen()}};
+$('send').onclick=()=>send();$('input').onkeydown=e=>{if(e.key==='Enter')send()};
+$('bizGo').onclick=()=>send(`M.AZR.PK کے لیے "${$('job').value}" تیار کریں: ${$('item').value}`);
+$('clear').onclick=()=>{if(confirm(T('ساری چیٹ مٹا دیں؟'))){history=[];save('history',[]);$('chat').replaceChildren()}};
+for(const id of ['model','lang','voiceMode','products','voices','search']){const el=$(id),p=id==='search'?'checked':'value';el.onchange=()=>{save(id,el[p]);if(id==='lang')applyLang()}}
+function voices(){$('voices').replaceChildren(...speechSynthesis.getVoices().filter(v=>/^(ur|ar|en)/.test(v.lang)).map(v=>new Option(v.name+' '+v.lang,v.name)));$('voices').value=load('voices',$('voices').value)}
+speechSynthesis.onvoiceschanged=voices;voices();
+$('key').value=load('key','');fillModels();$('products').value=load('products','');$('lang').value=load('lang','ur');if(!$('lang').value)$('lang').value='ur';$('voiceMode').value=load('voiceMode','gemini');$('search').checked=load('search',false);
+applyLang();history.forEach(m=>bubble(m.parts[0].text,m.role==='user'));
+if(!history.length)bubble(T('السلام علیکم! میں SHAHZ A.I. ہوں۔ شروع کرنے کے لیے سیٹنگز میں اپنی مفت API key لگائیں۔'));
+</script></body></html>
